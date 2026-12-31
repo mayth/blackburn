@@ -5,8 +5,8 @@
 </div>
 
 <div class="content">
-  {{ range .Data.Pages }}
-    {{ .Render "summary"}}
+  {{ range .Pages }}
+    {{ .Render "_views/summary"}}
   {{ end }}
 </div>
 

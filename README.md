@@ -6,7 +6,7 @@ Blackburn is a clear and responsive theme for [Hugo](//gohugo.io).
 
 This theme is originally written by [@yoshiharuyamashita](https://github.com/yoshiharuyamashita). I modified:
 
-* Use `content/posts` instead of `content/post`.
+* Use `content/posts` instead of `content/post`, including the example site.
 * Do not import mathjax in `head`. It is imported in footer (`footer_mathjax.html`).
 * Look up `disable_mathjax` parameter using `$.Param` function. This makes able to disable mathjax globally.
 * And other changes to features that have been deprecated or changed in the latest version of Hugo.
@@ -15,18 +15,17 @@ This theme is originally written by [@yoshiharuyamashita](https://github.com/yos
 * Add support for `integrity` and `crossorigin` attributes in custom CSS/JavaScript.
   * Items in `params.custom_{css,js}` can be a map such as: `{url = "path/to/file", integrity = "sha512-...", crossorigin = "anonymous"}`. Otherwise, i.e., if an item is just a plain string, it behaves as before.
 
-The following content from here is not changed from the original.
+The following sections are adapted from the original theme documentation.
 
 ---
 
 ## Overview
 
-* Based on Yahoo's [Pure CSS](http://purecss.io/) (v1.0.0)
+* Based on Yahoo's [Pure CSS](http://purecss.io/) (v3.0.0)
 * Fixed sidebar with social links:
   * Twitter
   * GNU social
   * Facebook
-  * Google+
   * Weibo
   * Tumblr
   * Instagram
@@ -54,7 +53,7 @@ The following content from here is not changed from the original.
 * Client-side syntax highlighting by [Highlight.js](https://highlightjs.org) (v10.6.0)
 * Web analytics by Piwik, Google Analytics, or [GoatCounter](https://www.goatcounter.com/)
 * Comments by Disqus or [Commento](https://www.commento.io/)
-* Icons by Font Awesome (v5.15.2)
+* Icons by Font Awesome (v7.0.1)
 
 ## Demo
 
@@ -81,22 +80,31 @@ See [Hugo Quickstart Guide](//gohugo.io/overview/quickstart/) for more informati
 
 ## Configuration
 
+This fork requires Hugo 0.173.2 or later. The supported and tested version is 0.173.2.
+
+Templates use the current `layouts/_partials`, `layouts/_shortcodes`, and
+`layouts/_views` directories. Override `layouts/_partials/head.html` to customize
+the document head. Site-level overrides of the previous directory names should
+be moved to the corresponding current paths.
+
 Example config.toml:
 
 ```toml
 baseurl = "https://www.example.com/" # Make sure to end baseurl with a '/'
+locale = "en-us"
 title = "Your site title"
-author = "Your name"
 # Shown in the side menu
 copyright = "&copy; 2016. All rights reserved."
 canonifyurls = true
-paginate = 10
+[pagination]
+  pagerSize = 10
 
-[indexes]
+[taxonomies]
   tag = "tags"
   topic = "topics"
 
 [params]
+  author = {name = "Your name"}
   # Shown in the home page
   subtitle = "A Hugo Theme"
   brand = "Blackburn"
@@ -127,8 +135,8 @@ paginate = 10
     name = "Posts"
     pre = "<i class='fa fa-list fa-fw'></i>"
     weight = 2
-    identifier = "post"
-    url = "/post/"
+    identifier = "posts"
+    url = "/posts/"
   [[menu.main]]
     name = "About"
     pre = "<i class='fa fa-user fa-fw'></i>"
@@ -141,7 +149,7 @@ paginate = 10
     weight = 4
     url = "/contact/"
 
-[social]
+[params.social]
   # Link your social networking accounts to the side menu
   # by entering your username or ID.
 
@@ -149,7 +157,6 @@ paginate = 10
   twitter = "*"
   gnusocial = "*" # Specify href (e.g. https://quitter.se/yourusername)
   facebook = "*"
-  googleplus = "*"
   weibo = "*"
   tumblr = "*"
 
@@ -190,6 +197,27 @@ paginate = 10
   keybase = "*"
 ```
 
+## Validation
+
+From the theme directory, run the tests with Python 3, Hugo, and Node.js:
+
+```sh
+python3 -m unittest discover -s tests -v
+node --test tests/test_menus.cjs
+```
+
+The tests build an isolated site without fetching external assets. They cover
+pagination, archives, taxonomies, RSS, shortcodes, optional integrations, and
+custom asset attributes in production and development environments. They also
+check that highlighting waits for deferred scripts. The JavaScript tests use a
+small DOM fixture to verify arrow-key navigation and Escape behavior.
+
+To build the example site:
+
+```sh
+hugo --source exampleSite --themesDir ../.. --destination public --panicOnWarning
+```
+
 
 ## [Add hugo contact form](https://fabform.io/a/hugo-contact-form)
 
@@ -203,7 +231,8 @@ paginate = 10
 
 ## Usage
 
-* Write Markdown files in `content/post`
+* Write Markdown files in `content/posts`
+* The `/posts/` page lists posts by year. Other sections display paginated summaries.
 * Add fixed pages (e.g., about.md) to the side menu by defining them under `[menu]` in the config.toml:
 
 ```toml
